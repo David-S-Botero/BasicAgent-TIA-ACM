@@ -26,7 +26,21 @@ curl -fsSL https://ollama.com/install.sh | sh
 ollama pull llama3.2:3b
 ```
 
-### Paso 3: Instalar dependencias de Python
+### Paso 3: Crear entorno virtual y activarlo
+
+**En Linux/Mac:**
+```bash
+python -m venv venv
+source venv/bin/activate
+```
+
+**En Windows:**
+```cmd
+python -m venv venv
+.\venv\Scripts\activate.bat
+```
+
+### Paso 4: Instalar dependencias de Python
 
 ```bash
 pip install -r requirements.txt
@@ -34,6 +48,12 @@ pip install -r requirements.txt
 
 ## ▶️ Ejecución
 
+### Paso 1: Asegúrate de que Ollama esté ejecutándose
+```bash
+ollama serve
+```
+
+### Paso 2: Ejecuta el showcase
 ```bash
 python src/main.py
 ```
@@ -60,7 +80,11 @@ El showcase incluye 4 herramientas básicas para demostración:
 
 ### Agregar una nueva herramienta:
 
+1. **Crear el archivo de la herramienta** en `src/tools/`:
 ```python
+# src/tools/mi_herramienta.py
+from langchain.tools import tool
+
 @tool
 def mi_nueva_herramienta(parametro: str) -> str:
     """
@@ -71,15 +95,30 @@ def mi_nueva_herramienta(parametro: str) -> str:
     """
     # Tu lógica aquí
     return "resultado"
+```
 
-# Agregar a la lista de tools
-tools = [
+2. **Agregar a `src/tools/__init__.py`**:
+```python
+from .mi_herramienta import mi_nueva_herramienta
+
+__all__ = [
+    "calculadora",
+    "obtener_fecha_hora", 
+    "convertir_temperatura",
+    "buscar_informacion",
+    "mi_nueva_herramienta"  # Nueva herramienta
+]
+```
+
+3. **Importar en `src/main.py`**:
+```python
+from tools import (
     calculadora,
     obtener_fecha_hora,
     convertir_temperatura,
     buscar_informacion,
-    mi_nueva_herramienta,  # Nueva herramienta
-]
+    mi_nueva_herramienta  # Nueva herramienta
+)
 ```
 
 ### Cambiar el modelo:
@@ -103,12 +142,29 @@ ollama serve
 ```bash
 # Asegúrate de haber descargado el modelo
 ollama pull llama3.2:3b
+
+# Verifica que el modelo esté instalado
+ollama list
 ```
 
 **Error de importación de LangChain**
 ```bash
 # Reinstala las dependencias
 pip install --upgrade -r requirements.txt
+```
+
+**Error: "does not support tools"**
+- Este error ocurre cuando el modelo no soporta herramientas
+- Asegúrate de usar `llama3.2:3b` que sí las soporta
+- Otros modelos compatibles: `qwen2.5:3b`, `mistral:7b`
+
+**Error con PowerShell en Windows**
+```cmd
+# En lugar de .ps1, usa el archivo .bat
+.\venv\Scripts\activate.bat
+
+# O cambia la política de ejecución (como administrador):
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
 ```
 
 ## 📖 Recursos Adicionales
@@ -119,9 +175,10 @@ pip install --upgrade -r requirements.txt
 
 ## 💡 Notas para Estudiantes
 
-- El modelo phi3.5:3.8b es ligero y rápido, ideal para demostraciones
+- El modelo llama3.2:3b es ligero (~2GB) y soporta herramientas, ideal para demostraciones
 - El parámetro `verbose=True` muestra el "pensamiento" del agente
 - Las herramientas son simples intencionalmente para enfocarse en el concepto
 - Experimenta agregando tus propias herramientas
+- Si tienes problemas con PowerShell, usa `.\venv\Scripts\activate.bat` en lugar de `.ps1`
 
 --
